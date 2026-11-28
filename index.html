@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utang Tracker - Sari-sari Store</title>
+<style>body{font-family:system-ui,sans-serif;max-width:620px;margin:0 auto;padding:16px;background:#FFF7ED}h1{margin:0}.card{background:#fff;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}button{background:#EA580C;color:#fff;border:none;font-weight:700}button.secondary{background:#eee;color:#333}.entry{border-bottom:1px solid #eee;padding:10px 0}.error{color:#DC2626;font-weight:700}.totals{display:flex;gap:8px}.totals div{flex:1;background:#FFEDD5;padding:10px;border-radius:8px;text-align:center}</style></head>
+<body><h1>🧾 Utang Tracker</h1><p>Sari-sari Store Credit Tracker | Made-up demo data only</p>
+<div class="card totals"><div><b id="tUnpaid">₱0</b><br>Unpaid</div><div><b id="tSettled">₱0</b><br>Settled</div><div><b id="tCount">0</b><br>Customers</div></div>
+<div class="card"><h3>Add Credit Entry - FR-01</h3><div id="err" class="error"></div>
+<input id="name" placeholder="Customer Name *"><input id="item" placeholder="Item *"><input id="amount" type="number" step="0.01" placeholder="Amount ₱ *"><input id="date" type="date">
+<button onclick="addEntry()">Add Entry</button></div>
+<div class="card"><input id="search" placeholder="Search customer..." oninput="render()"><select id="filter" onchange="render()"><option value="All">All</option><option value="Unpaid">Unpaid</option><option value="Settled">Settled</option></select><div id="list"></div></div>
+<div class="card"><b>FR-01:</b> The owner can add a credit entry: customer name, item, amount, date.<br>Acceptance: 1) Blank name = error, saves nothing 2) Amount 0 or less rejected 3) Entries stay after refresh 4) Future date rejected</div>
+<script>
+let entries = JSON.parse(localStorage.getItem('utang')||'[]');
+if(entries.length===0){entries=[{name:'Juan Dela Cruz',item:'Rice 5kg',amount:280,date:'2026-11-25',status:'Unpaid'},{name:'Maria Santos',item:'Cooking Oil',amount:95,date:'2026-11-26',status:'Unpaid'},{name:'Pedro Reyes',item:'Eggs 1 tray',amount:210,date:'2026-11-24',status:'Settled'}];save();}
+function save(){localStorage.setItem('utang',JSON.stringify(entries));}
+function addEntry(){const n=document.getElementById('name').value.trim(),i=document.getElementById('item').value.trim(),a=parseFloat(document.getElementById('amount').value),d=document.getElementById('date').value,err=document.getElementById('err');
+if(!n){err.textContent='Error: Customer name cannot be blank.';return;} if(!i){err.textContent='Error: Item cannot be blank.';return;} if(!a||a<=0){err.textContent='Error: Amount must be more than 0.';return;} if(!d){err.textContent='Error: Date is required.';return;} if(new Date(d)>new Date(new Date().toDateString())){err.textContent='Error: Future date not allowed.';return;}
+err.textContent=''; entries.unshift({name:n,item:i,amount:a,date:d,status:'Unpaid'}); save(); render(); document.getElementById('name').value='';document.getElementById('item').value='';document.getElementById('amount').value='';document.getElementById('date').value='';}
+function render(){const q=document.getElementById('search').value.toLowerCase(),f=document.getElementById('filter').value;let list=document.getElementById('list');list.innerHTML='';
+let filtered=entries.filter(e=>(f==='All'||e.status===f)&&e.name.toLowerCase().includes(q));
+let unpaid=entries.filter(e=>e.status==='Unpaid').reduce((s,e)=>s+e.amount,0), settled=entries.filter(e=>e.status==='Settled').reduce((s,e)=>s+e.amount,0);
+document.getElementById('tUnpaid').textContent='₱'+unpaid.toFixed(2);document.getElementById('tSettled').textContent='₱'+settled.toFixed(2);document.getElementById('tCount').textContent=new Set(entries.filter(e=>e.status==='Unpaid').map(e=>e.name)).size;
+if(filtered.length===0)list.innerHTML='<p>No entries yet.</p>';
+filtered.forEach((e,idx)=>{let realIdx=entries.indexOf(e);list.innerHTML+=`<div class="entry"><b>${e.name}</b> - ${e.item}<br>₱${e.amount.toFixed(2)} | ${e.date} | ${e.status}<br><button class="secondary" onclick="toggle(${realIdx})">Mark as ${e.status==='Unpaid'?'Settled':'Unpaid'}</button> <button class="secondary" onclick="del(${realIdx})">Delete</button></div>`;});}
+function toggle(i){entries[i].status=entries[i].status==='Unpaid'?'Settled':'Unpaid';save();render();}
+function del(i){if(confirm('Delete this entry?')){entries.splice(i,1);save();render();}}
+render();</script></body></html>
