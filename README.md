@@ -5,9 +5,9 @@ A small web app for a sari-sari store owner to track customer credit (utang).
 ## Community Problem
 In my barangay, sari-sari store owners struggle to keep track of customers' credit because the notebook is easy to lose and hard to total. A web page where the owner can record and settle credit per customer would help.
 
-**Community:** Sari-sari store, Brgy. [Ipil, Zamboanga Sibugay]
-**Who hasangayproblemobleThe*storesownerowner
-**How do they handle it todaWritesrcreditredit in a notebook; pages get lost and totals are wrongFR-01FR-01
+**Community:** Sari-sari store, Brgy. Ipil, Zamboanga Sibugay
+**Who has the problem?** The store owner
+**How do they handle it today?** Writes credit in a notebook; pages get lost and totals are wrong
 FR-01: The owner can add a credit entry: customer name, item, amount, date.
 
 ## Acceptance Criteria
