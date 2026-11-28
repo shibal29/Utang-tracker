@@ -34,3 +34,4 @@ Made-up demo data only (RA 10173). No real personal data.
 
 ## Tech
 One HTML page + saved records. No login, no server, no database needed for the concept.
+> Tested on phone - Nov 28, 2026
